@@ -1,0 +1,991 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Quiz de Monster Hunter: 233 monstruos de la saga principal, cuatro modos y dificultad por generaciones.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 L54 12 L54 32 C54 46 44 55 32 60 C20 55 10 46 10 32 L10 12 Z' fill='%232a1c13' stroke='%23c89a46' stroke-width='4'/%3E%3Cpath d='M20 44 L44 18 M44 44 L20 18' stroke='%23f2d58f' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>[hidden]{display:none!important}img{max-width:100%}</style>
+<title>Quiz del Bestiario</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@700;900&display=swap">
+<style>
+/* Layout: tablón de misiones del gremio — marco de cuero oscuro, fichas de pergamino con remates de latón, sellos de tinta roja al completar la misión. Aspecto único y deliberado (sin modo claro/oscuro). */
+:root{
+  --leather:#1c130d; --leather-2:#2a1c13; --leather-3:#3a281b;
+  --parch:#eadbb6; --parch-2:#dcc796; --parch-3:#cdb47f;
+  --ink:#2a1b0e; --ink-soft:#5d4630; --ink-faint:#8a7253;
+  --gold:#c89a46; --gold-hi:#f2d58f; --gold-lo:#7d5a22;
+  --blood:#a3301f; --ok:#3e6f28; --ok-soft:rgba(62,111,40,.16); --bad:#a3301f; --bad-soft:rgba(163,48,31,.14);
+  --g1:#8a6a2c; --g2:#2e6887; --g3:#2b7560; --g4:#a4492a; --g5:#5a4aa6; --g6:#94750f;
+  --f-display:"Cinzel","Trajan Pro","Palatino Linotype",Georgia,serif;
+  --f-body:"Alegreya","Palatino Linotype",Georgia,serif;
+  --f-sans:"Alegreya Sans","Segoe UI",system-ui,sans-serif;
+  --r:6px;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.12 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --blot:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.3 0 0 0 0 0.12 0 0 0 .35 -.05'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E");
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--leather);color:var(--parch);min-height:100%}
+body{margin:0}
+body{
+  font-family:var(--f-body);font-size:17px;line-height:1.45;padding-inline:16px;padding-block:22px 56px;
+  background:
+    radial-gradient(120% 80% at 50% 0%,transparent 40%,rgba(0,0,0,.55) 100%),
+    var(--grain),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 2px,transparent 2px 7px),
+    linear-gradient(180deg,#24180f,#150e09);
+}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+
+/* Pergamino reutilizable */
+.parch{
+  color:var(--ink);
+  background:var(--blot),var(--grain),radial-gradient(130% 120% at 50% 40%,var(--parch) 55%,var(--parch-2) 85%,var(--parch-3) 100%);
+  border:1px solid var(--gold-lo);
+  box-shadow:0 0 0 3px var(--leather-2),0 0 0 4px var(--gold),0 10px 28px rgba(0,0,0,.55),inset 0 0 30px rgba(120,80,30,.25);
+  border-radius:var(--r);
+  position:relative;
+}
+.parch::before,.parch::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--gold);transform:rotate(45deg);background:var(--leather-2);top:-9px;pointer-events:none}
+.parch::before{left:-9px}.parch::after{right:-9px}
+
+/* Cabecera */
+header.top{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:center;justify-content:space-between;padding-bottom:14px;position:relative}
+header.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:
+  linear-gradient(var(--gold),var(--gold)) center 4px/100% 1px no-repeat,
+  linear-gradient(var(--gold-lo),var(--gold-lo)) center 7px/100% 1px no-repeat}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.crest{width:64px;height:64px;flex:none}
+.eyebrow{font-family:var(--f-sans);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+h1{font-family:var(--f-display);font-weight:900;font-size:clamp(30px,5.6vw,52px);line-height:1;margin:2px 0 0;letter-spacing:.04em;text-wrap:balance;
+  background:linear-gradient(180deg,var(--gold-hi) 0%,var(--gold) 55%,var(--gold-lo) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 0 rgba(0,0,0,.7))}
+h1 span{font-weight:700}
+.score{display:flex;gap:4px;flex-wrap:wrap;padding:10px 12px;border-radius:var(--r)}
+.stat{display:flex;flex-direction:column;align-items:center;gap:0;padding:0 12px;border-left:1px solid rgba(93,70,48,.35)}
+.stat:first-child{border-left:0}
+.stat b{font-family:var(--f-display);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+.stat small{font-family:var(--f-sans);font-size:11px;color:var(--ink-soft);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.stat.hr b{color:var(--blood)}
+
+/* Encabezados de sección */
+.sec{display:flex;align-items:center;gap:12px;font-family:var(--f-display);font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.sec::before,.sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold-lo),var(--gold),var(--gold-lo),transparent)}
+.sec::before{max-width:40px}
+
+/* Modos = contratos del tablón */
+.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 16px;padding-top:6px}
+.mode{text-align:left;display:flex;flex-direction:column;gap:3px;min-width:0;padding:14px 14px 12px;transform:rotate(var(--tilt,0deg));transition:transform .15s}
+.mode:nth-child(1){--tilt:-.6deg}.mode:nth-child(2){--tilt:.5deg}.mode:nth-child(3){--tilt:-.3deg}.mode:nth-child(4){--tilt:.7deg}
+.mode:hover{transform:rotate(0) translateY(-2px)}
+.mode .pin{position:absolute;top:-7px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e0b56a,#6b4a1b);box-shadow:0 2px 3px rgba(0,0,0,.6)}
+.mode .rank{font-family:var(--f-sans);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--blood);font-weight:700}
+.mode .rank i{font-style:normal;letter-spacing:1px;color:var(--gold-lo)}
+.mode strong{font-family:var(--f-display);font-size:16px;font-weight:700;line-height:1.2}
+.mode span.sub{font-size:14px;color:var(--ink-soft)}
+.mode .need{font-family:var(--f-sans);font-size:12px;color:var(--ink-faint);font-style:italic}
+.mode[aria-pressed="false"]{filter:saturate(.7) brightness(.82)}
+.mode[aria-pressed="true"]{box-shadow:0 0 0 3px var(--leather-2),0 0 0 5px var(--gold-hi),0 0 22px rgba(242,213,143,.35),0 10px 28px rgba(0,0,0,.55),inset 0 0 30px rgba(120,80,30,.25)}
+.mode[aria-pressed="true"]::after{content:"Aceptada";width:auto;height:auto;transform:rotate(-8deg);border:2px solid var(--blood);background:none;color:var(--blood);font-family:var(--f-display);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:2px 6px;top:auto;bottom:10px;right:10px;opacity:.85}
+@media (max-width:860px){.modes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Ajustes: panel de cuero */
+.settings{display:flex;flex-wrap:wrap;gap:16px 26px;align-items:flex-start;padding:14px 16px;border-radius:var(--r);
+  background:var(--grain),linear-gradient(180deg,var(--leather-3),var(--leather-2));
+  border:1px solid #000;box-shadow:inset 0 0 0 1px rgba(200,154,70,.35),inset 0 0 0 4px var(--leather-2),inset 0 0 0 5px rgba(200,154,70,.25),0 8px 20px rgba(0,0,0,.45);
+  outline:1px dashed rgba(200,154,70,.3);outline-offset:-9px}
+.group{display:flex;flex-direction:column;gap:7px;min-width:0}
+.label{font-family:var(--f-display);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.gens{display:flex;flex-wrap:wrap;gap:8px}
+.gen{--c:var(--gold);display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:999px;border:1px solid #000;
+  background:linear-gradient(180deg,#4a3422,#2b1d13);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);min-width:0;color:var(--parch-3)}
+.gen b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-family:var(--f-display);font-size:15px;
+  background:radial-gradient(circle at 35% 30%,#6d5236,#2b1d13);color:var(--parch-3);border:1px solid rgba(0,0,0,.6)}
+.gen small{font-family:var(--f-sans);font-size:12px;white-space:nowrap;opacity:.7}
+.gen[aria-pressed="true"]{color:var(--parch)}
+.gen[aria-pressed="true"] b{background:radial-gradient(circle at 35% 30%,var(--c),color-mix(in srgb,var(--c) 45%,#000));color:#fff;box-shadow:0 0 0 2px var(--gold),0 0 10px color-mix(in srgb,var(--c) 70%,transparent)}
+.gen[aria-pressed="true"] small{opacity:1}
+.g1{--c:#b88f3e}.g2{--c:#3f86ab}.g3{--c:#3a9a7c}.g4{--c:#c85f39}.g5{--c:#7a67cf}.g6{--c:#c9a21c}
+.row-inline{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-family:var(--f-sans)}
+.switch{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(180deg,#4a3422,#2b1d13);border:1px solid #000;border-radius:999px;padding:5px 12px 5px 6px;font-size:14px;color:var(--parch)}
+.switch i{width:32px;height:18px;border-radius:999px;background:#140d08;position:relative;box-shadow:inset 0 1px 3px #000}
+.switch i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bfa98a,#5d4630);transition:transform .15s}
+.switch[aria-pressed="true"] i::after{transform:translateX(14px);background:radial-gradient(circle at 35% 30%,var(--gold-hi),var(--gold-lo))}
+select{background:#140d08;border:1px solid var(--gold-lo);border-radius:6px;padding:4px 8px;color:var(--parch)}
+.pool{font-family:var(--f-sans);font-size:14px;color:var(--parch-3)}
+.pool b{color:var(--gold-hi)}
+.diff{display:inline-flex;gap:1px;vertical-align:middle;margin-left:6px;font-size:15px;letter-spacing:1px}
+.diff i{font-style:normal;color:#5b4430}
+.diff i.on{color:var(--gold-hi);text-shadow:0 0 6px rgba(242,213,143,.5)}
+
+/* Tablero */
+.board{display:flex;flex-direction:column;gap:12px}
+.board-head{display:flex;flex-direction:column;gap:4px}
+.board-head h2{font-family:var(--f-display);font-weight:700;font-size:24px;margin:0;color:var(--gold-hi);letter-spacing:.05em}
+.board-head p{margin:0;color:var(--parch-3);font-size:15px;max-width:70ch;font-style:italic}
+.rows{display:flex;flex-direction:column;gap:14px;padding-top:4px}
+.qrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px}
+.qrow::before,.qrow::after{display:none}
+.qrow.ok{box-shadow:0 0 0 3px var(--leather-2),0 0 0 5px var(--ok),0 10px 28px rgba(0,0,0,.55),inset 0 0 30px rgba(120,80,30,.25)}
+.qrow.bad{box-shadow:0 0 0 3px var(--leather-2),0 0 0 5px var(--bad),0 10px 28px rgba(0,0,0,.55),inset 0 0 30px rgba(120,80,30,.25)}
+.num{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-family:var(--f-display);font-weight:700;font-size:16px;color:var(--parch);
+  background:radial-gradient(circle at 35% 30%,#c0473a,#6e1a10);box-shadow:0 1px 2px rgba(0,0,0,.5),inset 0 0 0 2px rgba(0,0,0,.2)}
+.prompt{min-width:0}
+.prompt p{margin:0;max-width:70ch;font-size:17px}
+.prompt .mname{font-family:var(--f-display);font-size:19px;font-weight:700}
+.prompt .mname small{display:block;font-family:var(--f-body);font-weight:400;font-size:13px;color:var(--ink-soft);font-style:italic}
+.prompt.with-img{display:flex;gap:10px;align-items:center}
+.prompt.with-img img{width:54px;height:54px;object-fit:contain;border-radius:50%;background:var(--leather-2);border:2px solid var(--gold)}
+.slots{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.slot{min-height:50px;min-width:160px;border:1.5px dashed var(--ink-faint);border-radius:6px;background:rgba(93,70,48,.08);display:flex;align-items:center;justify-content:center;padding:6px 10px;font-family:var(--f-sans);font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);text-align:center}
+.slot.img{min-width:64px;width:64px;height:64px;padding:4px;border-radius:50%}
+.slot.img img{width:100%;height:100%;object-fit:contain;border-radius:50%}
+.slot.filled{border:1.5px solid var(--gold-lo);background:linear-gradient(180deg,#3a281b,#24180f);color:var(--parch);text-transform:none;letter-spacing:0;font-family:var(--f-display);font-size:15px;font-weight:700}
+.slot.active{border-color:var(--blood);border-style:solid;box-shadow:0 0 0 3px rgba(163,48,31,.25)}
+.slot.ok{border-color:var(--ok);box-shadow:0 0 0 3px var(--ok-soft)}
+.slot.bad{border-color:var(--bad);box-shadow:0 0 0 3px var(--bad-soft)}
+.slot .nm small{display:block;font-family:var(--f-body);font-weight:400;font-size:11px;color:var(--parch-3);font-style:italic}
+.gpick{display:flex;gap:4px}
+.gpick button{width:34px;height:34px;border-radius:50%;border:1px solid var(--ink-faint);background:rgba(93,70,48,.1);font-family:var(--f-display);font-weight:700;font-size:15px;color:var(--ink-faint)}
+.gpick button[aria-pressed="true"]{background:radial-gradient(circle at 35% 30%,var(--c),color-mix(in srgb,var(--c) 45%,#000));border-color:var(--gold-lo);color:#fff}
+.gpick button.ok{box-shadow:0 0 0 3px var(--ok)}
+.gpick button.bad{box-shadow:0 0 0 3px var(--bad);opacity:.8}
+.gpick button.miss{border:2px dashed var(--ok);color:var(--ok);background:var(--ok-soft)}
+.fb{grid-column:2 / -1;font-size:15px;color:var(--ink-soft);display:flex;gap:6px 16px;flex-wrap:wrap;align-items:center;border-top:1px dashed rgba(93,70,48,.4);padding-top:8px}
+.fb b{color:var(--ok);font-weight:700}
+.fb img{width:28px;height:28px;object-fit:contain;vertical-align:middle;border-radius:50%}
+@media (max-width:760px){
+  .qrow{grid-template-columns:34px minmax(0,1fr)}
+  .slots{grid-column:1 / -1;justify-content:flex-start}
+  .slot{flex:1 1 140px}
+  .slot.img{flex:0 0 64px}
+  .fb{grid-column:1 / -1}
+}
+
+/* Bandeja: botín a repartir */
+.tray{padding:14px;display:flex;flex-direction:column;gap:12px;border-radius:var(--r);
+  background:var(--grain),linear-gradient(180deg,var(--leather-3),var(--leather-2));border:1px solid #000;box-shadow:inset 0 0 0 1px rgba(200,154,70,.35),0 8px 20px rgba(0,0,0,.45)}
+.tray h3{margin:0;font-family:var(--f-display);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.tiles{display:flex;flex-wrap:wrap;gap:10px}
+.tile{color:var(--ink);background:var(--grain),linear-gradient(180deg,var(--parch),var(--parch-2));border:1px solid var(--gold-lo);border-radius:4px;padding:7px 14px;font-family:var(--f-display);font-size:15px;font-weight:700;text-align:left;box-shadow:0 3px 0 #0b0704,0 4px 8px rgba(0,0,0,.4);transition:transform .1s}
+.tile small{display:block;font-family:var(--f-body);font-size:11px;font-weight:400;color:var(--ink-soft);font-style:italic}
+.tile:hover{transform:translateY(-2px)}
+.tile.img{width:74px;height:74px;padding:5px;border-radius:50%;background:radial-gradient(circle,#3a281b,#1c130d);border:2px solid var(--gold)}
+.tile.img img{width:100%;height:100%;object-fit:contain;border-radius:50%}
+.tile.used{opacity:.25;transform:none;box-shadow:none}
+.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{border-radius:4px;border:1px solid #000;padding:10px 20px;font-family:var(--f-display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:14px;color:var(--parch);
+  background:linear-gradient(180deg,#5a3f28,#2d1f14);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 0 1px var(--gold-lo),0 3px 8px rgba(0,0,0,.5)}
+.btn.primary{color:#2a1605;background:linear-gradient(180deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 0 1px #000,0 3px 10px rgba(0,0,0,.5)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.result{font-family:var(--f-display);font-size:16px;color:var(--parch-3)}
+.result b{color:var(--gold-hi)}
+
+/* Sello de misión */
+.stampwrap{display:flex;justify-content:center;padding:4px 0}
+.stamp{font-family:var(--f-display);font-weight:900;font-size:clamp(22px,4vw,34px);letter-spacing:.12em;text-transform:uppercase;padding:8px 22px;border:4px double currentColor;border-radius:6px;transform:rotate(-4deg);
+  color:var(--blood);background:rgba(234,219,182,.92);box-shadow:0 8px 24px rgba(0,0,0,.5);animation:stamp .35s cubic-bezier(.2,1.6,.4,1) both;text-align:center}
+.stamp small{display:block;font-family:var(--f-sans);font-size:13px;letter-spacing:.14em;font-weight:700;color:var(--ink-soft)}
+.stamp.done{color:var(--ok)}
+@keyframes stamp{from{transform:rotate(-4deg) scale(1.8);opacity:0}to{transform:rotate(-4deg) scale(1);opacity:1}}
+
+.empty{padding:20px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.empty h3{margin:0;font-family:var(--f-display);font-size:19px}
+.empty p{margin:0;color:var(--ink-soft);max-width:64ch}
+
+/* Imágenes */
+details.media{border-radius:var(--r);background:var(--grain),linear-gradient(180deg,var(--leather-3),var(--leather-2));border:1px solid #000;box-shadow:inset 0 0 0 1px rgba(200,154,70,.35),0 8px 20px rgba(0,0,0,.45)}
+details.media>summary{cursor:pointer;padding:12px 16px;font-family:var(--f-display);font-weight:700;letter-spacing:.06em;color:var(--gold-hi);list-style:none;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+details.media>summary::-webkit-details-marker{display:none}
+details.media>summary span{font-family:var(--f-sans);font-weight:400;font-size:13px;color:var(--parch-3);letter-spacing:0}
+.media-body{padding:6px 16px 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:760px){.media-body{grid-template-columns:minmax(0,1fr)}}
+.media-col{display:flex;flex-direction:column;gap:8px;min-width:0;padding:14px}
+.media-col::before,.media-col::after{display:none}
+.media-col h4{margin:0;font-family:var(--f-display);font-size:16px}
+.media-col p{margin:0;font-size:15px;color:var(--ink-soft)}
+.media-col code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--blood)}
+.drop{border:1.5px dashed var(--ink-faint);border-radius:6px;padding:14px;text-align:center;font-size:15px;color:var(--ink-soft);font-style:italic}
+.drop.over{border-color:var(--blood);color:var(--ink)}
+.filebtns{display:flex;gap:8px;flex-wrap:wrap}
+.filebtns label{border-radius:4px;border:1px solid #000;background:linear-gradient(180deg,#5a3f28,#2d1f14);color:var(--parch);padding:6px 12px;font-family:var(--f-sans);font-weight:700;font-size:14px;cursor:pointer}
+.filebtns label:focus-within{outline:2px solid var(--gold-hi)}
+.filebtns input{position:absolute;width:1px;height:1px;opacity:0}
+.unmatched{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto}
+.um{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px}
+.um code{overflow-wrap:anywhere}
+.um select{max-width:190px;font-size:13px}
+.names{width:100%;min-height:100px;background:#f3e8cc;color:var(--ink-soft);border:1px solid var(--gold-lo);border-radius:4px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;padding:8px;resize:vertical}
+.small-btns{display:flex;gap:8px;flex-wrap:wrap}
+.small-btns button{font-family:var(--f-sans);font-size:13px;padding:5px 10px;border-radius:4px;border:1px solid var(--ink-faint);background:rgba(93,70,48,.1);color:var(--ink)}
+.small-btns button.warn{border-color:var(--bad);color:var(--bad)}
+footer{color:#8c775a;font-size:14px;padding-top:14px;font-style:italic;border-top:1px solid rgba(200,154,70,.25)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== Gremio: letrero de madera, tablón, recepcionista, tarjeta de cazador ===== */
+:root{--wood-1:#5b3a1f;--wood-2:#462c16;--wood-3:#2f1d0e;--iron:#3b3b3d;--iron-hi:#8d8a84}
+.wood{background:
+  repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 7px),
+  repeating-linear-gradient(0deg,rgba(255,220,160,.05) 0 2px,transparent 2px 13px),
+  var(--grain),
+  linear-gradient(180deg,var(--wood-1),var(--wood-2) 60%,var(--wood-3));}
+header.top{align-items:stretch}
+header.top::after{display:none}
+.signwrap{position:relative;padding-top:26px;min-width:0;flex:1 1 440px;max-width:640px}
+.signwrap .rope{position:absolute;top:0;width:4px;height:30px;background:repeating-linear-gradient(135deg,#b08a55 0 3px,#6e5130 3px 6px);border-radius:2px}
+.signwrap .rope.l{left:18%}.signwrap .rope.r{right:18%}
+.sign{position:relative;display:flex;align-items:center;gap:14px;padding:14px 22px 16px;border-radius:8px;border:2px solid #120b05;
+  box-shadow:inset 0 0 0 2px rgba(200,154,70,.45),inset 0 0 26px rgba(0,0,0,.6),0 12px 26px rgba(0,0,0,.6);transform:rotate(-.6deg)}
+.sign .rivet{position:absolute;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--iron-hi),var(--iron) 60%,#111);box-shadow:0 1px 1px #000}
+.sign .rivet.a{top:8px;left:8px}.sign .rivet.b{top:8px;right:8px}.sign .rivet.c{bottom:8px;left:8px}.sign .rivet.d{bottom:8px;right:8px}
+.sign h1{filter:drop-shadow(0 2px 0 #000) drop-shadow(0 0 1px #000)}
+.sign .eyebrow{color:var(--gold-hi);opacity:.85}
+.crest{width:72px;height:72px}
+
+.hcard{flex:0 1 420px;min-width:0;padding:12px 14px 12px;display:flex;flex-direction:column;gap:8px;align-self:flex-end}
+.hcard-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(93,70,48,.45);padding-bottom:5px;gap:10px}
+.hcard-head b{font-family:var(--f-display);font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink)}
+.hcard-head span{font-family:var(--f-sans);font-size:12px;color:var(--ink-soft)}
+.hcard .score{padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;box-shadow:none;background:none;border:0}
+.hcard .score::before,.hcard .score::after{display:none}
+.hcard .stat{padding:0 6px}
+.hcard .stat b{font-size:20px}
+.hcard .stat.hr b{font-size:26px}
+.hcard .stat small{font-size:10px}
+.hcard .foot{display:flex;justify-content:space-between;gap:10px;font-family:var(--f-sans);font-size:12px;color:var(--ink-soft);flex-wrap:wrap}
+
+.handler{display:flex;gap:14px;align-items:center;padding:12px 16px}
+.handler::before,.handler::after{display:none}
+.handler .quill{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#c0473a,#6e1a10);box-shadow:0 0 0 2px var(--gold),0 2px 4px rgba(0,0,0,.4)}
+.handler .who{font-family:var(--f-display);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--blood);font-weight:700}
+.handler p{margin:0;font-size:17px;font-style:italic}
+
+.questboard{position:relative;padding:26px 18px 22px;border-radius:8px;border:2px solid #120b05;box-shadow:inset 0 0 0 2px rgba(200,154,70,.35),inset 0 0 40px rgba(0,0,0,.65),0 12px 26px rgba(0,0,0,.55)}
+.questboard>.plate{position:absolute;top:-14px;left:50%;transform:translateX(-50%);padding:4px 18px;border-radius:4px;font-family:var(--f-display);font-weight:700;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:#2a1605;
+  background:linear-gradient(180deg,var(--gold-hi),var(--gold) 55%,var(--gold-lo));box-shadow:0 0 0 1px #000,0 3px 6px rgba(0,0,0,.5);white-space:nowrap}
+.mode .qhead{display:flex;justify-content:space-between;align-items:center;gap:6px;border-bottom:1px solid rgba(93,70,48,.4);padding-bottom:4px;margin-bottom:3px}
+.mode dl{margin:6px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 8px;font-size:13px}
+.mode dt{font-family:var(--f-sans);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);padding-top:2px}
+.mode dd{margin:0;color:var(--ink-soft)}
+.mode dd.z{color:var(--blood);font-weight:700;font-variant-numeric:tabular-nums}
+
+.carts{display:inline-flex;gap:6px;align-items:center;font-family:var(--f-sans);font-size:13px;color:var(--parch-3)}
+.carts svg{width:26px;height:26px}
+.carts .on{filter:drop-shadow(0 0 4px rgba(163,48,31,.8))}
+.carts .off{opacity:.3}
+
+#banner{position:fixed;left:0;right:0;top:38%;z-index:50;pointer-events:none;display:flex;justify-content:center}
+#banner div{font-family:var(--f-display);font-weight:900;font-size:clamp(28px,7vw,64px);letter-spacing:.1em;text-transform:uppercase;padding:10px 12vw;
+  background:linear-gradient(90deg,transparent,rgba(20,12,6,.92) 18%,rgba(20,12,6,.92) 82%,transparent);width:100%;text-align:center;
+  border-block:2px solid var(--gold);color:transparent;background-clip:padding-box;position:relative}
+#banner div span{background:linear-gradient(180deg,#fff3cf,var(--gold-hi) 40%,var(--gold) 70%,var(--gold-lo));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #000)}
+#banner div.fail span{background:linear-gradient(180deg,#ffd2c6,#e2604a 50%,#8d2215);-webkit-background-clip:text;background-clip:text}
+#banner.show div{animation:bannerIn 1.7s ease both}
+@keyframes bannerIn{0%{opacity:0;transform:scaleX(.2)}14%{opacity:1;transform:scaleX(1)}80%{opacity:1}100%{opacity:0}}
+@media (max-width:760px){.hcard .score{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:6px}.signwrap{flex-basis:100%}.hcard{flex-basis:100%}}
+</style>
+
+</head>
+<body>
+<div id="banner" aria-hidden="true"></div>
+<div class="wrap">
+  <header class="top">
+    <div class="signwrap">
+      <i class="rope l"></i><i class="rope r"></i>
+      <div class="sign wood">
+        <i class="rivet a"></i><i class="rivet b"></i><i class="rivet c"></i><i class="rivet d"></i>
+        <svg class="crest" viewBox="0 0 64 64" aria-hidden="true">
+        <defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2d58f"/><stop offset=".55" stop-color="#c89a46"/><stop offset="1" stop-color="#7d5a22"/></linearGradient></defs>
+        <path d="M32 4 L54 12 L54 32 C54 46 44 55 32 60 C20 55 10 46 10 32 L10 12 Z" fill="#2a1c13" stroke="url(#gg)" stroke-width="3"/>
+        <path d="M32 9 L50 15.5 L50 32 C50 43 42 50.5 32 55 C22 50.5 14 43 14 32 L14 15.5 Z" fill="none" stroke="#7d5a22" stroke-width="1"/>
+        <g stroke="url(#gg)" stroke-width="3.2" stroke-linecap="round"><path d="M20 44 L44 18"/><path d="M44 44 L20 18"/></g>
+        <g stroke="#a3301f" stroke-width="3" stroke-linecap="round"><path d="M18 40 L24 46"/><path d="M46 40 L40 46"/></g>
+        <circle cx="32" cy="31" r="5" fill="#a3301f" stroke="url(#gg)" stroke-width="2"/>
+      </svg>
+        <div>
+          <div class="eyebrow">Gremio de cazadores · Monster Hunter</div>
+          <h1>Quiz del <span>Bestiario</span></h1>
+        </div>
+      </div>
+    </div>
+    <div class="hcard parch">
+      <div class="hcard-head"><b>Tarjeta de cazador</b><span id="hcMode"></span></div>
+      <div class="score" id="score"></div>
+      <div class="foot" id="hcFoot"></div>
+    </div>
+  </header>
+
+  <div class="handler parch" aria-live="polite">
+    <div class="quill"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M20 3c-6 1-11 6-13 13l-2 5 1 .5 2-4.5c6-1 10-6 12-14z" fill="#f2d58f"/><path d="M7 16c3-3 6-6 10-10" stroke="#7d5a22" stroke-width="1" fill="none"/></svg></div>
+    <div><div class="who">Recepcionista del gremio</div><p id="handlerLine"></p></div>
+  </div>
+
+  <section class="questboard wood" aria-label="Tablón de misiones">
+    <div class="plate">Tablón de misiones</div>
+    <nav class="modes" id="modes" aria-label="Modo de juego"></nav>
+  </section>
+
+  <div class="sec">Preparativos de la cacería</div>
+  <section class="settings" aria-label="Ajustes de dificultad">
+    <div class="group">
+      <div class="label">Generaciones en juego</div>
+      <div class="gens" id="gens"></div>
+    </div>
+    <div class="group">
+      <div class="label">Pozo de monstruos</div>
+      <div class="row-inline">
+        <button class="switch" id="variants" aria-pressed="true"><i></i>Subespecies y variantes</button>
+        <label class="row-inline" for="size" style="font-size:14px">Por ronda
+          <select id="size"><option>3</option><option>4</option><option selected>5</option><option>6</option></select>
+        </label>
+      </div>
+      <div class="pool" id="pool"></div>
+    </div>
+  </section>
+
+  <section class="board" id="board" aria-live="polite"></section>
+
+  <details class="media" id="media">
+    <summary>Caja de objetos: tus iconos y armaduras <span id="mediaCount"></span></summary>
+    <div class="media-body">
+      <div class="media-col parch" data-kind="icon">
+        <h4>Iconos de monstruo</h4>
+        <p>Carga tus propios iconos. El nombre del archivo decide a qué monstruo pertenece: <code>rathalos.png</code>, <code>Azure_Rathalos_Icon.png</code> o <code>MHWilds-Rey_Dau.webp</code> valen igual.</p>
+        <div class="drop" data-drop="icon">Arrastra aquí imágenes o una carpeta</div>
+        <div class="filebtns">
+          <label>Elegir archivos<input type="file" id="iconFiles" accept="image/*" multiple></label>
+          <label>Elegir carpeta<input type="file" id="iconDir" webkitdirectory multiple></label>
+        </div>
+        <div class="unmatched" id="um-icon"></div>
+        <div class="small-btns"><button data-clear="icon">Borrar iconos</button></div>
+      </div>
+      <div class="media-col parch" data-kind="armor">
+        <h4>Armaduras de cazador</h4>
+        <p>Igual que los iconos: una imagen por monstruo, con el nombre del monstruo en el archivo (<code>nargacuga-armor.png</code>).</p>
+        <div class="drop" data-drop="armor">Arrastra aquí imágenes o una carpeta</div>
+        <div class="filebtns">
+          <label>Elegir archivos<input type="file" id="armorFiles" accept="image/*" multiple></label>
+          <label>Elegir carpeta<input type="file" id="armorDir" webkitdirectory multiple></label>
+        </div>
+        <div class="unmatched" id="um-armor"></div>
+        <div class="small-btns"><button data-clear="armor">Borrar armaduras</button></div>
+      </div>
+      <div class="media-col parch" style="grid-column:1 / -1">
+        <h4>Nombres de archivo que reconoce</h4>
+        <p>Nombres en inglés (los de la wiki) o en español. Las imágenes se guardan solo en este navegador.</p>
+        <textarea class="names" id="names" readonly></textarea>
+        <div class="small-btns"><button id="copyNames">Copiar lista</button><button id="missingOnly">Ver solo los que faltan</button></div>
+      </div>
+    </div>
+  </details>
+
+  <footer>Proyecto de fans sin relación con Capcom. Generaciones: 1ª MH, MHG, MHF1 · 2ª MH2, MHF2, MHFU · 3ª MH3, MHP3, MH3U · 4ª MH4, MH4U, MHGen, MHGU · 5ª World, Iceborne, Rise, Sunbreak · 6ª Wilds. Sin Frontier, Stories ni monstruos de colaboración.</footer>
+</div>
+
+<script>
+const DATA = `Rathalos||123456||El «rey de los cielos»: wyvern volador de escamas rojas que patrulla su territorio desde el aire, escupe bolas de fuego y envenena con las garras de las patas.
+Rathian||123456||La «reina de la tierra»: wyvern volador verde que caza a ras de suelo, lanza fuego y remata con una voltereta de cola cubierta de púas venenosas.
+Rathalos celeste|Azure Rathalos|12345|v|Subespecie de escamas azul brillante del rey de los cielos. Pasa todavía más tiempo en vuelo y ataca en picado con fuego y garras venenosas.
+Rathian rosa|Pink Rathian|12345|v|Subespecie de escamas rosadas de la reina de la tierra, más agresiva y con un veneno más potente en la cola.
+Rathalos plateado|Silver Rathalos|12345|v|Especie rara de escamas plateadas que relucen como el sol. Su aliento de fuego es devastador y se le asocia con el astro diurno.
+Rathian dorada|Gold Rathian|12345|v|Especie rara de escamas doradas, asociada a la luna. Casi siempre furiosa, encadena volteretas venenosas y fuego en abanico.
+Rathalos Rey del Terror|Dreadking Rathalos|4|v|Variante curtida en mil batallas del rey de los cielos, con escamas ennegrecidas; sus llamas explotan al contacto y su cuerpo arde.
+Rathian Reina del Terror|Dreadqueen Rathian|4|v|Variante curtida de la reina de la tierra cuya cola rezuma un veneno tan concentrado que ataca incluso con el ambiente cargado de él.
+Yian Kut-Ku||1246||Wyvern pájaro rosado de orejas enormes plegables y pico grande. Es sensible a los ruidos fuertes, escupe pequeñas bolas de fuego y es el clásico primer gran rival.
+Yian Kut-Ku azul|Blue Yian Kut-Ku|124|v|Subespecie de tono azulado del wyvern pájaro de orejas gigantes; más resistente y veloz con los picotazos.
+Yian Garuga||1245||Wyvern pájaro de plumaje negro violáceo con melena y cola venenosa. Pariente violento del de orejas grandes, embiste y picotea sin descanso.
+Yian Garuga marcado|Scarred Yian Garuga|5|v|Veterano lleno de cicatrices, con una oreja desgarrada y un ojo ciego por los combates; más fiero y con la cola más venenosa.
+Deadeye Yian Garuga||4|v|Variante tuerta tras un duelo con un cazador; dispara ráfagas de púas venenosas y sus picotazos en carga son temibles.
+Gypceros||1246||Wyvern pájaro de piel gomosa que ciega con destellos de su cresta, escupe veneno, se hace el muerto y roba objetos al cazador.
+Gypceros púrpura|Purple Gypceros|124|v|Subespecie de piel morada del wyvern de cresta luminosa, con un veneno más fuerte y un cuero que aísla la electricidad.
+Khezu||1245||Wyvern ciego, pálido y de piel blanda que vive en cuevas. Se guía por el olfato, se cuelga del techo y descarga electricidad por todo el cuerpo.
+Khezu rojo|Red Khezu|124|v|Subespecie de piel roja del wyvern ciego de las cuevas, habitual en zonas volcánicas; su electricidad y su grito son más potentes.
+Basarios||1245||Wyvern con aspecto de roca que se camufla entre las piedras de volcanes y desiertos; escupe gas venenoso y expulsa calor por el vientre.
+Basarios rubí|Ruby Basarios|4|v|Subespecie de caparazón rojo cristalino del wyvern roca; su gas puede envenenar o dormir y es más agresivo que la forma común.
+Gravios||1246||Forma adulta del wyvern roca: una fortaleza volcánica de caparazón durísimo que barre el terreno con un rayo de calor y suelta gas soporífero.
+Gravios negro|Black Gravios|124|v|Subespecie de caparazón negro de la fortaleza volcánica; su rayo de calor es más intenso y aguanta un castigo enorme.
+Diablos||12345||Wyvern herbívoro del desierto con dos grandes cuernos curvados. Muy territorial, excava bajo la arena y embiste con violencia. Odia los ruidos fuertes.
+Diablos negra|Black Diablos|12345|v|Hembra en celo del wyvern cornudo del desierto, de color oscuro. Su agresividad está disparada y embiste sin tregua.
+Bloodbath Diablos||4|v|Variante despiadada, cubierta de marcas rojas y con un cuerno roto, que vive en un frenesí constante de embestidas.
+Monoblos||124||Wyvern del desierto con un único cuerno enorme en la frente y una gola ósea; embiste con una fuerza brutal.
+Monoblos blanco|White Monoblos|124|v|Subespecie de caparazón blanco del wyvern de un solo cuerno; más veloz y resistente, con un cuerno que atraviesa rocas.
+Cephadrome||124||Wyvern piscino que nada bajo la arena del desierto, líder de un banco de peces de arena. Se le hace salir con bombas sónicas.
+Plesioth||1234||Wyvern piscino de cuello largo y grandes aletas que vive en el agua; lanza chorros a presión y tiene un golpe de cadera famoso por su alcance.
+Plesioth verde|Green Plesioth|123|v|Subespecie verdosa del wyvern piscino de cuello largo, con escupitajos de agua más potentes y peor carácter.
+Kirin||1245||Dragón anciano pequeño con aspecto de unicornio y melena blanca. Invoca relámpagos a su alrededor y su cuerno es su punto débil.
+Oroshi Kirin||4|v|Subespecie del dragón unicornio que en lugar de rayos invoca hielo: levanta pilares helados y ventiscas.
+Lao-Shan Lung||124||Dragón anciano colosal, como una montaña andante. Avanza sin detenerse hacia la fortaleza y hay que frenarlo antes de que la destruya.
+Lao-Shan Lung ceniza|Ashen Lao-Shan Lung|12|v|Variante de caparazón gris ceniza del coloso que avanza hacia la fortaleza; más resistente y agresiva.
+Fatalis||1245||El legendario dragón negro que redujo un reino a cenizas. Su aliento de fuego arrasa castillos y apenas existen testimonios de quien lo haya visto.
+Fatalis carmesí|Crimson Fatalis|124|v|Versión roja del dragón negro legendario, ligada a los volcanes; su fuego es aún más destructivo.
+Fatalis blanco|White Fatalis|24|v|Dragón legendario de color blanco, considerado el antepasado de todos los dragones. Domina el rayo y cambia de aspecto al enfurecerse.
+Velocidrome||124||Líder de una manada de raptores azules con rayas negras. Salta, embiste y llama a sus secuaces; primer desafío de muchos cazadores.
+Gendrome||124||Líder de raptores amarillos del desierto cuyo mordisco puede paralizar.
+Iodrome||124||Líder de raptores rojos de zona volcánica que escupe veneno.
+Bulldrome||234||Jabalí gigante de colmillos enormes que carga en línea recta sin frenar.
+Giadrome||24||Líder de raptores de piel azul pálido que vive en zonas heladas y escupe proyectiles helados.
+Blangonga||246||Gran simio de pelaje blanco y colmillos largos que dirige una manada en montañas nevadas; lanza nieve y ruge con fuerza.
+Blangonga cobrizo|Copper Blangonga|2|v|Subespecie de pelaje cobrizo del simio de las nieves, más musculosa y agresiva.
+Congalala||246||Primate rosado y glotón que come setas para cambiar su aliento: puede escupir fuego o gases, y ataca con ventosidades apestosas.
+Congalala esmeralda|Emerald Congalala|24|v|Subespecie de pelaje verde del primate glotón; más fuerte y con un aliento peligroso.
+Daimyo Hermitaur||245||Cangrejo gigante rojo que usa el cráneo de un wyvern como concha; se protege tras sus pinzas y lanza chorros de agua a presión.
+Daimyo Hermitaur ciruela|Plum Daimyo Hermitaur|24|v|Subespecie morada del cangrejo gigante del cráneo, con pinzas más duras y enormes.
+Stonefist Hermitaur||4|v|Variante con pinzas descomunales que usa como escudo y como mazas, golpeando como un boxeador.
+Shogun Ceanataur||245||Cangrejo gigante de patas largas que lleva un cráneo de dragón como concha y corta con garras afiladas como cuchillas.
+Shogun Ceanataur Terra|Terra Shogun Ceanataur|2|v|Subespecie de tonos terrosos del cangrejo cuchilla, más fuerte y con garras aún más cortantes.
+Rustrazor Ceanataur||4|v|Variante con garras oxidadas enormes que lanza cortes de largo alcance por todo el campo.
+Kushala Daora||245||Dragón anciano de piel metálica que controla el viento: forma tornados y escupe ráfagas de aire. Su piel se oxida antes de mudar.
+Kushala Daora oxidado|Rusted Kushala Daora|24|v|El dragón del viento de piel metálica cubierta de óxido, justo antes de mudar.
+Chameleos||245||Dragón anciano camaleónico que se vuelve invisible, lanza niebla venenosa y roba objetos con su larga lengua.
+Teostra||245||Dragón anciano con aspecto de león en llamas. Su melena llena el aire de polvo explosivo y puede desatar una supernova.
+Lunastra||25||Hembra del dragón leonino de fuego, de color azul. Envuelve el terreno en llamas azules y es aún más peligrosa junto a su pareja.
+Rajang||245||Bestia colmillo simiesca de pelaje negro y cuernos amarillos que dispara rayos por la boca, se vuelve dorada al enfurecer y se come a dragones ancianos.
+Rajang furioso|Furious Rajang|245|v|El simio del rayo en estado de furia permanente, con el pelaje dorado encendido y una fuerza todavía mayor.
+Yama Tsukami||2||Dragón anciano gigantesco que flota en el aire como un pulpo, con tentáculos y una boca enorme que absorbe lo que le rodea.
+Shen Gaoren||2||Cangrejo colosal de patas larguísimas que carga el cráneo de un dragón gigante y ataca la fortaleza.
+Hypnocatrice||2||Wyvern pájaro de plumas multicolores que duerme a sus presas con picotazos y un aliento soporífero.
+Lavasioth||245||Wyvern piscino que nada en la lava; su cuerpo se cubre de roca magmática que se endurece al enfriarse.
+Tigrex||2345||Wyvern primitivo de rayas amarillas y azules con un rugido ensordecedor; carga a cuatro patas de forma salvaje.
+Tigrex bruto|Brute Tigrex|345|v|Subespecie de tonos oscuros del wyvern rayado; su rugido crea ondas de choque que dañan.
+Tigrex fundido|Molten Tigrex|4|v|Variante curtida en volcanes, con el cuerpo al rojo vivo y ataques que queman.
+Grimclaw Tigrex||4|v|Variante de garras enormes y ennegrecidas, capaz de desgarrar a gran velocidad.
+Nargacuga||2345||Wyvern volador negro y felino, rapidísimo, cuyos ojos rojos dejan estela; dispara púas de la cola.
+Nargacuga verde|Green Nargacuga|3|v|Subespecie de color verde del wyvern felino, más rápida y agresiva.
+Nargacuga lúcido|Lucent Nargacuga|35|v|Especie rara de pelaje claro y brillante que se vuelve invisible y ataca con una cola afilada.
+Silverwind Nargacuga||4|v|Variante con alas desgarradas que ataca con púas y ráfagas de viento cortante.
+Akantor||234||Wyvern volcánico gigantesco de color negro con colmillos enormes; un monstruo de leyenda que reina en el interior del volcán.
+Ukanlos||234||Wyvern gigante de caparazón blanco que vive en tierras heladas y usa su mandíbula en forma de pala para excavar hielo.
+Rey Shakalaka|King Shakalaka|2||Líder de una tribu de pequeñas criaturas enmascaradas; lleva una máscara enorme y un bastón.
+Reina Vespoid|Vespoid Queen|2||Insecto gigante que dirige un enjambre de insectos voladores y los llama para defenderse.
+Lagiacrus||346||Leviatán azul que vive en aguas profundas; su espalda almacena electricidad y la descarga en rayos.
+Lagiacrus marfil|Ivory Lagiacrus|3|v|Subespecie blanca del leviatán eléctrico que vive en tierra firme y carga sus ataques de electricidad.
+Lagiacrus abisal|Abyssal Lagiacrus|3|v|Leviatán eléctrico oscuro y enorme que ha vivido en las profundidades; su espalda brilla de energía.
+Qurupeco||3||Wyvern pájaro colorido que imita los rugidos de otros monstruos para llamarlos en su ayuda.
+Qurupeco carmesí|Crimson Qurupeco|3|v|Subespecie roja del pájaro imitador, capaz de llamar a monstruos mucho más peligrosos.
+Gran Jaggi|Great Jaggi|34||Líder de una manada de raptores rosados, con gran cresta; da gritos para llamar a su manada.
+Gran Baggi|Great Baggi|35||Líder de raptores azulados de la nieve que escupe un líquido que duerme.
+Gran Wroggi|Great Wroggi|35||Líder de raptores anaranjados de zonas volcánicas que expulsa gas venenoso desde una bolsa.
+Royal Ludroth||345||Leviatán con una melena esponjosa que absorbe agua; lanza chorros y usa la melena como amortiguador.
+Ludroth púrpura|Purple Ludroth|3|v|Subespecie morada del leviatán de melena esponjosa, cuya agua es venenosa.
+Barroth||345||Wyvern bruto con una cabeza blindada que se cubre de barro y embiste de frente.
+Barroth jade|Jade Barroth|3|v|Subespecie de color jade del wyvern bruto de cabeza blindada, más agresiva.
+Gobul||3||Leviatán con aspecto de rape que atrae a sus presas con una luz y tiene púas paralizantes.
+Barioth||345||Wyvern volador blanco con enormes colmillos de sable; se desliza por el hielo y lanza ventiscas.
+Barioth de arena|Sand Barioth|3|v|Subespecie de color arena del wyvern de colmillos de sable, adaptada al desierto.
+Barioth colmillo helado|Frostfang Barioth|5|v|Variante con colmillos gigantes recubiertos de hielo que desata tormentas heladas.
+Uragaan||345||Wyvern bruto con una mandíbula enorme que rueda y hace explotar rocas cargadas de gas volcánico.
+Uragaan de acero|Steel Uragaan|3|v|Subespecie de mandíbula metálica del wyvern bruto que rueda.
+Crystalbeard Uragaan||4|v|Variante con una mandíbula cubierta de cristales explosivos.
+Agnaktor||34||Leviatán de pico afilado que nada en la lava y lanza un rayo de calor.
+Agnaktor glacial|Glacial Agnaktor|3|v|Subespecie gélida del leviatán de pico afilado: nada bajo el hielo y lanza un rayo congelante.
+Gigginox||3||Wyvern pálido de las cuevas que se cuelga del techo y pone huevos venenosos.
+Gigginox funesto|Baleful Gigginox|3|v|Subespecie oscura del wyvern pálido de las cuevas que ataca con electricidad y veneno.
+Deviljho||345||Wyvern bruto verde de apetito insaciable que vaga de región en región devorándolo todo y lanza aliento de dragón.
+Deviljho salvaje|Savage Deviljho|345|v|El devorador insaciable en estado de hambre extrema, con el cuerpo enrojecido y un aliento aún más poderoso.
+Alatreon||345||Dragón anciano negro con cuernos que domina varios elementos; su poder alterna entre el fuego y el hielo.
+Jhen Mohran||3||Dragón anciano colosal que nada bajo la arena del desierto; se le combate desde un barco.
+Jhen Mohran sagrado|Hallowed Jhen Mohran|3|v|Versión anciana y blanca del dragón colosal de las arenas.
+Ceadeus||3||Dragón anciano marino colosal con una gran barba, al que se enfrenta en las profundidades del mar.
+Ceadeus barbadorada|Goldbeard Ceadeus|3|v|Versión dorada y más antigua del dragón marino colosal.
+Arzuros||345||Bestia colmillo con aspecto de oso azul que busca miel y ataca con sus garras.
+Redhelm Arzuros||4|v|Variante del oso azul con un casco rojo endurecido en la cabeza.
+Lagombi||345||Bestia colmillo con aspecto de conejo blanco que se desliza por la nieve sobre la barriga.
+Snowbaron Lagombi||4|v|Variante del conejo de las nieves que lanza bolas de nieve enormes.
+Volvidon||345||Bestia colmillo acorazada de color rosado que rueda sobre sí misma y usa su larga lengua.
+Nibelsnarf||34||Leviatán que nada bajo la arena y engulle a sus presas.
+Duramboros||34||Wyvern herbívoro gigante con dos cuernos y una cola en forma de maza.
+Duramboros oxidado|Rust Duramboros|3|v|Subespecie oxidada del wyvern herbívoro de cola en maza, más agresiva.
+Amatsu||345||Dragón anciano que surca las tormentas y controla el agua y el viento desde el cielo.
+Zinogre||345||Wyvern colmillo con aspecto de lobo que se carga de electricidad para luchar, ayudado por insectos luminosos.
+Zinogre estigio|Stygian Zinogre|345|v|Subespecie negra del lobo del trueno que usa energía de dragón en lugar de electricidad.
+Thunderlord Zinogre||4|v|Variante del lobo del trueno con una carga eléctrica permanente.
+Brachydios||345||Wyvern bruto negro que golpea con puños cubiertos de un moho explosivo.
+Brachydios iracundo|Raging Brachydios|45|v|Versión enfurecida del wyvern de puños explosivos, con moho que se extiende por el terreno.
+Dire Miralis||3||Dragón anciano colosal que vive sumergido en un mar de lava volcánica.
+Gore Magala||456||Wyvern negro sin ojos que percibe el mundo esparciendo escamas por el aire. Camina sobre sus alas como si fueran brazos y propaga el virus frenético.
+Gore Magala caótico|Chaotic Gore Magala|45|v|Ejemplar atrapado a medio mudar: mitad negro y mitad dorado, con un cuerno roto y un comportamiento errático e imprevisible.
+Shagaru Magala||45||Dragón anciano dorado y luminoso, forma adulta del wyvern sin ojos. Con sus escamas resplandecientes esparce el virus frenético por el mundo.
+Seregios||456||Wyvern volador dorado de ojos saltones cuyas escamas afiladas como cuchillas dispara y provocan hemorragias. Salta y gira en el aire con gran agilidad.
+Kecha Wacha||4||Bestia colmillo con aspecto de mono y orejas enormes que se cuelga de las lianas con la cola y lanza agua pegajosa con su trompa.
+Kecha Wacha ceniza|Ash Kecha Wacha|4|v|Subespecie gris del mono colgante de orejas enormes, más agresiva y adaptada a entornos más duros.
+Tetsucabra||4||Anfibio enorme con dos colmillos colosales con los que arranca y lanza rocas del suelo. Salta sobre su presa como una rana gigante.
+Tetsucabra berserker|Berserk Tetsucabra|4|v|Subespecie más agresiva del anfibio de colmillos colosales, con explosiones al lanzar sus rocas.
+Drilltusk Tetsucabra||4|v|Variante curtida del anfibio de colmillos colosales que usa un colmillo como taladro gigante.
+Najarala||4||Serpiente wyvern de color arena que rodea a su presa con su cuerpo y ataca con ondas de sonido producidas por sus escamas.
+Najarala marina|Tidal Najarala|4|v|Subespecie de tonos azules de la serpiente de escamas sonoras, adaptada a zonas acuáticas.
+Zamtrios||4||Leviatán con aspecto de tiburón que se recubre de una armadura de hielo y se hincha como un globo para aplastar.
+Zamtrios tigre|Tigerstripe Zamtrios|4|v|Subespecie a rayas del tiburón que se hincha, adaptada a climas cálidos.
+Nerscylla||46||Araña gigante que se viste con la piel de otros monstruos, teje redes y paraliza o duerme a sus presas con el veneno de sus colmillos.
+Nerscylla sombría|Shrouded Nerscylla|4|v|Subespecie oscura de la araña que se viste con pieles ajenas; su veneno es aún más peligroso.
+Seltas||4||Escarabajo gigante con un largo cuerno que vuela y embiste. El macho, más pequeño, suele acabar sirviendo de arma a la hembra.
+Seltas del desierto|Desert Seltas|4|v|Subespecie de caparazón arenoso del escarabajo con cuerno, adaptada al desierto.
+Reina Seltas|Seltas Queen|4||Hembra gigante del escarabajo con cuerno. Llama al macho con feromonas, lo lleva en la espalda y lo usa como arma.
+Reina Seltas del desierto|Desert Seltas Queen|4|v|Subespecie de caparazón arenoso de la hembra gigante del escarabajo, que usa al macho como arma.
+Dalamadur||4||Dragón anciano serpentino de tamaño colosal que se enrosca alrededor de la montaña; sus escamas acumulan energía que libera en explosiones.
+Shah Dalamadur||4|v|Versión todavía más poderosa del dragón serpiente colosal, capaz de lanzar meteoros.
+Dah'ren Mohran||4||Dragón anciano colosal de colmillos enormes que nada bajo la arena; se le combate desde la cubierta de un barco de arena.
+Gogmazios||46||Dragón anciano cubierto de un alquitrán pegajoso y explosivo que devora armas y metales. Se asienta en fortalezas y ataca desde lo alto.
+Astalos||45||Wyvern volador de aspecto insectoide con alas translúcidas y una cresta con forma de hoz que carga con electricidad.
+Boltreaver Astalos||4|v|Variante del wyvern insectoide eléctrico cuyas alas se despliegan en cuchillas de electricidad.
+Mizutsune||456||Leviatán elegante con aspecto de zorro que crea burbujas espumosas con su pelaje y ataca con chorros de agua.
+Soulseer Mizutsune||4|v|Variante del zorro de las burbujas que usa energía de dragón y rodea el campo de fuegos fatuos.
+Mizutsune violeta|Violet Mizutsune|5|v|Variante de tonos violetas del zorro de las burbujas que invoca fuegos fatuos.
+Glavenus||45||Wyvern bruto con una cola como una espada gigante que afila con los dientes hasta ponerla al rojo vivo.
+Hellblade Glavenus||4|v|Variante de la cola espada con una hoja mucho más grande que siempre está incandescente.
+Glavenus ácido|Acidic Glavenus|5|v|Subespecie de la cola espada que baña su hoja en ácido en lugar de calentarla.
+Gammoth||4||Bestia colmillo colosal con aspecto de mamut, de trompa larguísima, que acumula nieve en el cuerpo y pisotea con fuerza.
+Elderfrost Gammoth||4|v|Variante del mamut colosal que lleva una enorme masa de hielo a la espalda.
+Malfestio||4||Wyvern pájaro con aspecto de búho que vuela en silencio y confunde a sus presas con polvo de sus plumas.
+Nightcloak Malfestio||4|v|Variante del búho que se vuelve invisible y provoca confusión desde las sombras.
+Gran Maccao|Great Maccao|4||Líder de una manada de raptores que salta sobre su cola como un canguro.
+Nakarkos||4||Dragón anciano de las profundidades con aspecto de cefalópodo, que lleva un gran cráneo de huesos de otros monstruos.
+Ahtal-Ka||4||Insecto gigante que construye una fortaleza móvil con restos de otros monstruos y la dirige desde lo alto.
+Valstrax||4||Dragón anciano plateado que vuela como un avión a reacción; se le conoce como la estrella fugaz.
+Valstrax Brillo Carmesí|Crimson Glow Valstrax|5|v|El dragón a reacción con el cuerpo teñido de rojo y más energía, capaz de caer del cielo como un cometa.
+Gran Jagras|Great Jagras|5||Líder de una manada de reptiles con aspecto de iguana que se traga presas enteras y se hincha.
+Kulu-Ya-Ku||5||Wyvern pájaro que arranca rocas y las usa como escudo o maza.
+Pukei-Pukei||5||Wyvern pájaro de colores verdes y morados que se camufla como un camaleón, escupe veneno por la cola y la boca.
+Pukei-Pukei coralino|Coral Pukei-Pukei|5|v|Subespecie coralina del wyvern camaleónico, que lanza chorros de agua en lugar de veneno.
+Tobi-Kadachi||5||Wyvern volador con aspecto de ardilla voladora que carga su pelaje de electricidad frotándolo con los árboles.
+Tobi-Kadachi víbora|Viper Tobi-Kadachi|5|v|Subespecie de la ardilla voladora eléctrica que ataca con veneno y paraliza.
+Jyuratodus||5||Wyvern piscino que vive en pantanos y se cubre de barro para defenderse.
+Anjanath||5||Wyvern bruto con aspecto de tiranosaurio que despliega alas de pequeño tamaño y escupe fuego cuando se enfurece.
+Anjanath fulgurante|Fulgur Anjanath|56|v|Subespecie eléctrica del tiranosaurio que carga su cuerpo de relámpagos.
+Gran Girros|Great Girros|5||Líder de una manada de raptores que paraliza con su mordisco.
+Paolumu||5||Wyvern volador que infla su cuello como un globo para flotar y lanza ráfagas de aire.
+Paolumu sombrío|Nightshade Paolumu|5|v|Subespecie del wyvern globo que duerme con su aliento.
+Legiana||5||Wyvern volador de hielo que vuela con gracia y lanza ráfagas heladas.
+Legiana chillona|Shrieking Legiana|5|v|Variante del wyvern de hielo que grita con un chillido helado.
+Odogaron||5||Wyvern colmillo con aspecto de perro rojo que causa sangrado con sus garras.
+Odogaron ébano|Ebony Odogaron|56|v|Subespecie negra del perro de sangre que usa energía de dragón.
+Radobaan||5||Wyvern bruto que se cubre de huesos de sus presas a modo de armadura; rueda como una bola y duerme con el gas que expulsa.
+Tzitzi-Ya-Ku||5||Wyvern pájaro de colores vivos con un par de membranas en la cabeza que despliega para cegar con destellos.
+Dodogama||5||Wyvern bruto de mandíbula enorme que mastica rocas y las convierte en saliva explosiva.
+Bazelgeuse||5||Wyvern volador que vaga por todo el Nuevo Mundo soltando escamas explosivas como un bombardero sobre cazadores y monstruos.
+Bazelgeuse abrasador|Seething Bazelgeuse|5|v|Variante del bombardero con escamas al rojo vivo que explotan con mucha más potencia.
+Nergigante||5||Dragón anciano que se alimenta de otros dragones ancianos. Su cuerpo está cubierto de púas que se regeneran y endurecen en pleno combate.
+Nergigante devastador|Ruiner Nergigante|5|v|El devorador de ancianos en su forma más curtida, con púas negras y un poder destructivo mayor.
+Vaal Hazak||5||Dragón anciano de aspecto cadavérico que vive en las profundidades y convive con un efluvio que le da vida y reduce la salud del cazador.
+Vaal Hazak de velo negro|Blackveil Vaal Hazak|5|v|Variante del dragón cadavérico que ha dominado el efluvio y lo usa con mucha más fuerza.
+Xeno'jiiva||5||Dragón anciano recién nacido, de cuerpo translúcido y luminoso, que se forma a partir de la energía que absorben los ancianos al morir.
+Zorah Magdaros||5||Dragón anciano del tamaño de un volcán en migración, al que la Comisión intenta desviar de su rumbo con cañones y balistas.
+Kulve Taroth||5||Dragón anciano cubierto de oro fundido que se persigue en una expedición por su preciado tesoro.
+Banbaro||5||Wyvern bruto de cuernos enormes que arranca troncos y rocas y los lleva embistiendo por la nieve.
+Beotodus||5||Wyvern piscino que nada bajo la nieve y rompe la superficie con su cabeza puntiaguda.
+Velkhana||5||Dragón anciano de hielo que congela todo a su alrededor, lanza cristales y un aliento helado demoledor.
+Namielle||5||Dragón anciano que usa el agua y la electricidad; su cuerpo brilla con luces bioluminiscentes.
+Shara Ishvalda||5||Dragón anciano cubierto por una coraza de roca que controla las vibraciones del suelo. Guardián de un remoto lugar en el Nuevo Mundo.
+Safi'jiiva||5||Dragón anciano rojo que absorbe la energía de la tierra para fortalecerse; el combate se decide en un asedio colectivo.
+Aknosom||5||Wyvern pájaro con aspecto de grulla que despliega una cresta como una sombrilla y escupe bolas de fuego.
+Tetranadon||5||Anfibio con aspecto de kappa y un gran vientre que usa para aplastar; al enfurecerse traga agua y se hincha.
+Gran Izuchi|Great Izuchi|5||Líder de una pequeña manada de raptores con colas en forma de hoz que atacan en grupo.
+Bishaten||5||Bestia colmillo con aspecto de tengu que cuelga de la cola y lanza frutas a su presa.
+Bishaten naranja sangre|Blood Orange Bishaten|5|v|Subespecie de la bestia tengu que lanza frutas en llamas.
+Somnacanth||5||Leviatán con aspecto de sirena de pelo largo que duerme a sus presas con un polvo soporífero.
+Somnacanth aurora|Aurora Somnacanth|5|v|Subespecie helada de la sirena, de pelaje blanco, que congela con su aliento.
+Rakna-Kadaki||5||Araña gigante ígnea que teje telas de fuego y lleva a sus crías en la espalda.
+Rakna-Kadaki ardiente|Pyre Rakna-Kadaki|5|v|Variante más peligrosa de la araña ígnea, con telas incandescentes.
+Almudron||5||Leviatán con aspecto de bagre gigante que controla el barro con su cola dorada.
+Almudron de magma|Magma Almudron|5|v|Subespecie del bagre que controla el magma en lugar del barro.
+Goss Harag||5||Bestia colmillo con aspecto de yeti que forma cuchillas de hielo con su aliento.
+Magnamalo||5||Wyvern con aspecto de samurái espectral que ataca con un fuego infernal violeta y una armadura de huesos.
+Magnamalo despechado|Scorned Magnamalo|5|v|Versión infectada del samurái espectral que desata un fuego infernal aún más inestable.
+Narwa la Serpiente Trueno|Thunder Serpent Narwa|5||Dragón anciano serpentino, hembra de su especie, que invoca rayos y controla la electricidad con anillos flotantes.
+Ibushi la Serpiente Viento|Wind Serpent Ibushi|5||Dragón anciano serpentino que invoca vientos tempestuosos y lanza rayos de viento, y persigue a su pareja.
+Narwa la Madre Suprema|Narwa the Allmother|5|v|La serpiente trueno en su forma más poderosa, tras absorber la energía de su pareja.
+Espinas||5||Wyvern volador cubierto de púas venenosas que prefiere dormir y se enfurece cuando se le despierta.
+Espinas en llamas|Flaming Espinas|5|v|Subespecie de púas carmesí del wyvern dormilón que lanza fuego y paraliza.
+Lunagaron||5||Bestia colmillo con aspecto de lobo que se pone de pie sobre dos patas y usa hielo.
+Garangolm||5||Bestia colmillo enorme con aspecto de gólem de piedra y musgo que aplasta con sus puños y lanza explosiones.
+Malzeno||5||Dragón anciano con aspecto vampírico que drena la sangre de sus presas mediante unos insectos parásitos.
+Malzeno primordial|Primordial Malzeno|5|v|La versión más poderosa del dragón vampírico, que usa un poder sangriento.
+Gaismagorm||5||Dragón anciano colosal que vive en un abismo y absorbe la energía de otros monstruos.
+Chatacabra||6||Anfibio que usa su larguísima lengua para cubrirse los brazos de roca y golpear con ellos como con mazas.
+Quematrice||6||Wyvern pájaro con aspecto de gallo que suelta aceite inflamable por la cola.
+Lala Barina||6||Araña gigante roja con aspecto de flor que vive entre pétalos en un bosque escarlata y paraliza con sus hilos.
+Balahara||6||Leviatán de las arenas que convierte el suelo en arenas movedizas y ataca desde debajo.
+Doshaguma||6||Bestia colmillo con aspecto de oso que vive en manadas y dirige ataques en grupo.
+Uth Duna||6||Leviatán colosal que domina las aguas del bosque y se envuelve en un velo de agua con el que protege su cuerpo.
+Rompopolo||6||Wyvern bruto de color morado que vive entre charcas de aceite tóxico; infla una bolsa en la cabeza y rocía gas venenoso.
+Rey Dau||6||Wyvern volador que domina las llanuras con relámpagos: une sus cuernos para disparar un cañón de rayo devastador.
+Nu Udra||6||Cefalópodo gigante que vive en una cuenca petrolífera, cubre sus tentáculos de aceite ardiente y envuelve el campo en llamas.
+Ajarakan||6||Bestia colmillo que calienta sus puños con fuego hasta ponerlos incandescentes y aplasta el suelo con ellos.
+Hirabami||6||Leviatán de las cumbres heladas que flota en el aire como si nadara y dispara chorros de agua gélida.
+Jin Dahaad||6||Leviatán colosal de los acantilados helados que sepulta el terreno bajo avalanchas de hielo y cristales gigantes.
+Xu Wu||6||Cefalópodo de las ruinas que se desliza entre las sombras y aprisiona a sus presas con sus tentáculos.
+Arkveld||6||Wyvern de alas con apéndices como cadenas que usa como látigos cargados de energía de dragón.
+Arkveld guardián|Guardian Arkveld|6|v|Versión modificada del wyvern de las cadenas, criada para custodiar unas ruinas antiguas.
+Zoh Shia||6||El guardián definitivo de unas ruinas antiguas: un dragón blanco cuya coraza protege un cuerpo de pura energía.`;
+
+const GENS=[
+  {n:1,t:"1ª",g:"MH · MHG · MHF1"},
+  {n:2,t:"2ª",g:"MH2 · MHF2 · MHFU"},
+  {n:3,t:"3ª",g:"MH3 · P3rd · MH3U"},
+  {n:4,t:"4ª",g:"MH4U · MHGU"},
+  {n:5,t:"5ª",g:"World · Rise"},
+  {n:6,t:"6ª",g:"Wilds"}
+];
+const MODES=[
+  {id:"nombre",rank:1,z:100,obj:"Identificar a 3–6 monstruos por su descripción",name:"Descripción → Nombre",sub:"Empareja cada descripción con su monstruo",slots:["name"]},
+  {id:"icono",rank:2,z:150,obj:"Relacionar descripción, icono y nombre",name:"Descripción → Icono + Nombre",sub:"Pon a cada descripción su icono y su nombre",slots:["icon","name"],need:"icon"},
+  {id:"ficha",rank:3,z:200,obj:"Completar la ficha del bestiario de cada monstruo",name:"Ficha completa",sub:"Nombre, icono y generaciones en las que aparece",slots:["icon","name"],gens:true},
+  {id:"armadura",rank:2,z:150,obj:"Reconocer la armadura forjada con cada monstruo",name:"Monstruo → Armadura",sub:"Asocia cada monstruo con su armadura",slots:["armor"],need:"armor"}
+];
+
+const strip=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"");
+const slug=s=>strip(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const key=s=>slug(s).replace(/-/g,"");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+const MON=DATA.trim().split("\n").map(l=>{
+  const [es,en,g,v,d]=l.split("|").map(s=>s.trim());
+  const EN=en||es;
+  return {id:slug(EN),es,en:EN,gens:[...g].map(Number),v:v==="v",d};
+});
+const BY=new Map(MON.map(m=>[m.id,m]));
+const KEYS=new Map();
+MON.forEach(m=>{KEYS.set(key(m.en),m.id);KEYS.set(key(m.es),m.id)});
+
+/* ---------- ajustes persistentes ---------- */
+const store={get(k,d){try{const v=localStorage.getItem("mhq-"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("mhq-"+k,JSON.stringify(v))}catch(e){}}};
+const state={
+  mode:store.get("mode","nombre"),
+  gens:new Set(store.get("gens",[1,2,3,4,5,6])),
+  variants:store.get("variants",true),
+  size:store.get("size",5),
+  stats:{},
+  round:null,
+  active:null
+};
+if(!MODES.some(m=>m.id===state.mode))state.mode="nombre";
+function saveSettings(){store.set("mode",state.mode);store.set("gens",[...state.gens]);store.set("variants",state.variants);store.set("size",state.size)}
+const best=()=>store.get("best",{});
+
+/* ---------- imágenes (IndexedDB, solo este navegador) ---------- */
+const IMG={icon:new Map(),armor:new Map()};
+const UNMATCHED={icon:[],armor:[]};
+const DB={db:null,
+  async open(){try{this.db=await new Promise((res,rej)=>{const r=indexedDB.open("mh-quiz",1);r.onupgradeneeded=()=>{r.result.createObjectStore("icon");r.result.createObjectStore("armor")};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}catch(e){this.db=null}},
+  put(s,k,v){try{this.db&&this.db.transaction(s,"readwrite").objectStore(s).put(v,k)}catch(e){}},
+  clear(s){try{this.db&&this.db.transaction(s,"readwrite").objectStore(s).clear()}catch(e){}},
+  all(s){return new Promise(res=>{const out=[];try{if(!this.db)return res(out);const c=this.db.transaction(s).objectStore(s).openCursor();c.onsuccess=()=>{const cur=c.result;if(cur){out.push([cur.key,cur.value]);cur.continue()}else res(out)};c.onerror=()=>res(out)}catch(e){res(out)}})}
+};
+const STOP=new Set("icon icono icons iconos mh mhg mhf mhf1 mhf2 mhfu mh1 mh2 mh3 mh3u mhp3 mhp3rd mh4 mh4u mh4g mhgen mhgu mhx mhxx mhw mhwi mhworld mhr mhrs mhrise mhsb mhwilds wilds world iceborne rise sunbreak render armor armour armadura set series male female hombre mujer png jpg jpeg webp gif".split(" "));
+const PREFIX=["mhwilds","mhworld","mhwi","mhw","mhrise","mhrs","mhr","mhgu","mhgen","mh4u","mh4","mh3u","mhp3","mh3","mhfu","mhf2","mhf1","mh2","mhg","mh1","mh"];
+const SUFFIX=["icon","icono","render","armor","armour","armadura","set"];
+function matchFile(name){
+  const base=name.replace(/^.*[\\/]/,"").replace(/\.[^.]+$/,"");
+  const toks=strip(base).replace(/([a-z])([A-Z])/g,"$1 $2").toLowerCase().split(/[^a-z0-9']+/).filter(t=>t&&!STOP.has(t)&&!/^\d+$/.test(t));
+  let k=toks.join("").replace(/'/g,"");
+  const tries=[k];
+  PREFIX.forEach(p=>{if(k.startsWith(p))tries.push(k.slice(p.length))});
+  tries.slice().forEach(t=>SUFFIX.forEach(s=>{if(t.endsWith(s))tries.push(t.slice(0,-s.length))}));
+  for(const t of tries){if(KEYS.has(t))return KEYS.get(t)}
+  return null;
+}
+function setImg(kind,id,blob,persist=true){
+  const old=IMG[kind].get(id);if(old)URL.revokeObjectURL(old);
+  IMG[kind].set(id,URL.createObjectURL(blob));
+  if(persist)DB.put(kind,id,blob);
+}
+function addFiles(kind,files){
+  let n=0;
+  for(const f of files){
+    if(!f.type||!f.type.startsWith("image/"))continue;
+    const id=matchFile(f.webkitRelativePath||f.name);
+    if(id){setImg(kind,id,f);n++}else UNMATCHED[kind].push(f);
+  }
+  renderMedia();renderAll();
+}
+
+/* ---------- lógica de rondas ---------- */
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const modeDef=()=>MODES.find(m=>m.id===state.mode);
+function basePool(){return MON.filter(m=>(state.variants||!m.v)&&m.gens.some(g=>state.gens.has(g)))}
+function playPool(){
+  const md=modeDef();let pool=basePool();let useIcon=md.slots.includes("icon");
+  if(md.need)pool=pool.filter(m=>IMG[md.need].has(m.id));
+  if(md.id==="ficha"){const wi=pool.filter(m=>IMG.icon.has(m.id));if(wi.length>=state.size)pool=wi;else useIcon=false}
+  return {pool,useIcon};
+}
+function pickDistinct(pool,n){
+  // evita dos descripciones del mismo monstruo base en la misma ronda cuando se puede
+  const out=[];const seen=new Set();
+  for(const m of shuffle(pool)){if(out.length>=n)break;const b=m.en.split(" ").pop();if(seen.has(b)&&pool.length>n*3)continue;seen.add(b);out.push(m)}
+  if(out.length<n)for(const m of shuffle(pool)){if(out.length>=n)break;if(!out.includes(m))out.push(m)}
+  return out;
+}
+let userStart=false,booted=false;
+// Nombres señuelo: primero parientes (subespecies/variantes con palabras en común), luego cualquiera del pozo
+function decoys(items,n){
+  const ids=new Set(items.map(m=>m.id));
+  const words=new Set(items.flatMap(m=>m.en.toLowerCase().split(/[\s-]+/)).filter(w=>w.length>3));
+  const pool=basePool().filter(m=>!ids.has(m.id));
+  const kin=shuffle(pool.filter(m=>m.en.toLowerCase().split(/[\s-]+/).some(w=>words.has(w))));
+  const rest=shuffle(pool.filter(m=>!kin.includes(m)));
+  return kin.concat(rest).slice(0,n).map(m=>m.id);
+}
+function newRound(){
+  const md=modeDef();const {pool,useIcon}=playPool();
+  if(pool.length<state.size){state.round=null;state.active=null;renderAll();return}
+  const items=pickDistinct(pool,state.size);
+  const slots=md.slots.filter(s=>s!=="icon"||useIcon);
+  const trays={};slots.forEach(s=>trays[s]=shuffle(items.map(m=>m.id)));
+  if(trays.name)trays.name=shuffle(trays.name.concat(decoys(items,2)));
+  state.round={mode:md.id,items,slots,trays,useIcon,gensQ:!!md.gens,ans:items.map(()=>({name:null,icon:null,armor:null,gens:new Set()})),checked:false,res:null};
+  state.active=firstEmpty();
+  if(userStart){banner("¡Misión iniciada!");userStart=false}
+  if(handlerKey!=="hello"||booted)say(md.id);
+  renderAll();
+}
+function firstEmpty(from){
+  const r=state.round;if(!r)return null;
+  const order=[];r.items.forEach((_,i)=>r.slots.forEach(s=>order.push({row:i,slot:s})));
+  let start=0;if(from){start=order.findIndex(o=>o.row===from.row&&o.slot===from.slot)+1}
+  for(let k=0;k<order.length;k++){const o=order[(start+k)%order.length];if(!r.ans[o.row][o.slot])return o}
+  return null;
+}
+function usedIds(slot){return new Set(state.round.ans.map(a=>a[slot]).filter(Boolean))}
+function clickTile(slot,id){
+  const r=state.round;if(!r||r.checked)return;
+  // si la ficha ya está colocada, la quitamos de su sitio
+  r.ans.forEach(a=>{if(a[slot]===id)a[slot]=null});
+  let target=state.active&&state.active.slot===slot&&!r.ans[state.active.row][slot]?state.active:null;
+  if(!target){const i=r.ans.findIndex(a=>!a[slot]);if(i>=0)target={row:i,slot}}
+  if(!target)return;
+  r.ans[target.row][slot]=id;
+  state.active=firstEmpty(target);
+  renderBoard();
+}
+function clickSlot(row,slot){
+  const r=state.round;if(!r||r.checked)return;
+  if(r.ans[row][slot])r.ans[row][slot]=null;
+  state.active={row,slot};
+  renderBoard();
+}
+function toggleGen(row,g){
+  const r=state.round;if(!r||r.checked)return;
+  const s=r.ans[row].gens;s.has(g)?s.delete(g):s.add(g);renderBoard();
+}
+const complete=()=>state.round&&state.round.ans.every(a=>state.round.slots.every(s=>a[s]));
+function check(){
+  const r=state.round;if(!r||r.checked||!complete())return;
+  let pts=0,max=0;
+  r.res=r.items.map((m,i)=>{
+    const a=r.ans[i];const o={};
+    r.slots.forEach(s=>{o[s]=a[s]===m.id;max++;if(o[s])pts++});
+    if(r.gensQ){o.gens=m.gens.length===a.gens.size&&m.gens.every(g=>a.gens.has(g));max++;if(o.gens)pts++}
+    o.all=Object.values(o).every(Boolean);
+    return o;
+  });
+  r.checked=true;r.pts=pts;r.max=max;
+  r.carts=Math.min(3,r.res.filter(o=>!o.all).length);
+  r.fail=r.carts>=3;
+  const rate=modeDef().z;
+  r.zeny=r.fail?0:pts*rate+(pts===max?rate*2:0);
+  hunter.pts+=pts;hunter.zeny+=r.zeny;hunter.quests++;if(!r.fail)hunter.cleared++;hunter.carts+=r.carts;store.set("hunter",hunter);
+  if(r.fail){banner("Misión fallida",true);say("fail")}
+  else{banner("¡Misión cumplida!");say(pts===max?"perfect":"clear",{z:fmtZ(r.zeny),c:r.carts})}
+  const st=state.stats[r.mode]||(state.stats[r.mode]={pts:0,max:0,rounds:0,streak:0});
+  st.pts+=pts;st.max+=max;st.rounds++;st.streak=pts===max?st.streak+1:0;
+  const b=best();const pct=Math.round(pts/max*100);
+  if(!b[r.mode]||st.streak>(b[r.mode].streak||0)){b[r.mode]={streak:Math.max(st.streak,(b[r.mode]&&b[r.mode].streak)||0)};store.set("best",b)}
+  state.active=null;
+  renderAll();
+}
+
+/* ---------- render ---------- */
+const $=s=>document.querySelector(s);
+function nameHTML(m){return m.es!==m.en?`${esc(m.es)}<small>${esc(m.en)}</small>`:esc(m.es)}
+const fmtZ=n=>n.toLocaleString("es-ES")+"z";
+function renderScore(){
+  const st=state.stats[state.mode]||{pts:0,max:0,rounds:0,streak:0};
+  const b=best()[state.mode];
+  const pct=st.max?Math.round(st.pts/st.max*100)+"%":"—";
+  const H=hunter;
+  const hr=Math.min(999,1+Math.floor(H.pts/15));
+  $("#hcMode").textContent=modeDef().name;
+  $("#score").innerHTML=`
+    <div class="stat hr"><b>${hr}</b><small>Rango (RC)</small></div>
+    <div class="stat"><b>${fmtZ(H.zeny)}</b><small>Zenis</small></div>
+    <div class="stat"><b>${pct}</b><small>Precisión</small></div>
+    <div class="stat"><b>${st.streak}</b><small>Racha${b&&b.streak?` · récord ${b.streak}`:""}</small></div>`;
+  $("#hcFoot").innerHTML=`<span>Misiones cumplidas: <b>${H.cleared}</b> de ${H.quests}</span><span>Desmayos totales: <b>${H.carts}</b></span>`;
+}
+const hunter=Object.assign({pts:0,zeny:0,quests:0,cleared:0,carts:0},store.get("hunter",{}));
+const LINES={
+  hello:["¡Bienvenido al gremio, cazador! Elige un contrato del tablón y prepara tu equipo.","Hay contratos nuevos en el tablón. ¿Cuál vas a aceptar hoy?"],
+  nombre:["Te leeré las notas de campo de nuestros investigadores. Dime de qué monstruo habla cada una.","Contrato sencillo: identifica cada monstruo por su descripción."],
+  icono:["Además del nombre, necesitamos el icono correcto para el registro del gremio.","Relaciona cada informe con su icono y su nombre, cazador."],
+  ficha:["Ficha completa: nombre, icono y las generaciones en las que se ha avistado. Solo para veteranos.","El bestiario del gremio necesita fichas completas. ¡No olvides las generaciones!"],
+  armadura:["Los herreros han forjado estas armaduras. ¿De qué monstruo sale cada una?","Asocia cada monstruo con la armadura hecha con sus materiales."],
+  perfect:["¡Espléndido! Misión sin un solo desmayo. El gremio te paga {z}.","¡Increíble cacería! Aquí tienes {z} de recompensa."],
+  clear:["Misión cumplida, aunque con {c} desmayo(s). Recompensa: {z}.","Bien hecho, cazador. Hubo algún tropiezo, pero cobras {z}."],
+  fail:["Has sufrido 3 desmayos... La misión ha fracasado. ¡Descansa y vuelve a intentarlo!","Los felyne te han traído de vuelta al campamento. Misión fallida."],
+  nopool:["Con esos preparativos no hay monstruos suficientes. Revisa las generaciones o tu caja de objetos."]
+};
+let handlerKey="hello";
+const pickLine=(k,vars={})=>{const a=LINES[k];let s=a[Math.random()*a.length|0];for(const v in vars)s=s.replace("{"+v+"}",vars[v]);return s};
+function say(k,vars){handlerKey=k;$("#handlerLine").textContent=pickLine(k,vars)}
+function banner(text,fail){const b=$("#banner");b.classList.remove("show");b.innerHTML=`<div class="${fail?"fail":""}"><span>${text}</span></div>`;void b.offsetWidth;b.classList.add("show")}
+const CART=`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 11h19l-2 9H7z" fill="#a3301f" stroke="#f2d58f" stroke-width="1.4" stroke-linejoin="round"/><path d="M23 11l4-4" stroke="#f2d58f" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="24" r="3.2" fill="#2a1c13" stroke="#f2d58f" stroke-width="1.4"/><circle cx="19" cy="24" r="3.2" fill="#2a1c13" stroke="#f2d58f" stroke-width="1.4"/></svg>`;
+function renderModes(){
+  $("#modes").innerHTML=MODES.map(m=>{
+    let need="";
+    if(m.need)need=`<span class="need">${IMG[m.need].size} ${m.need==="icon"?"iconos":"armaduras"} cargados</span>`;
+    else if(m.id==="ficha")need=`<span class="need">${IMG.icon.size?"con iconos":"sin iconos: nombre + generaciones"}</span>`;
+    return `<button class="mode parch" data-mode="${m.id}" aria-pressed="${m.id===state.mode}"><i class="pin"></i><span class="qhead"><span class="rank">Misión de caza</span><span class="rank"><i>${"★".repeat(m.rank)}${"☆".repeat(3-m.rank)}</i></span></span><strong>${m.name}</strong><span class="sub">${m.sub}</span><dl><dt>Objetivo</dt><dd>${m.obj}</dd><dt>Recompensa</dt><dd class="z">${m.z}z por acierto</dd><dt>Fallo</dt><dd>3 desmayos</dd></dl>${need}</button>`}).join("");
+}
+function renderSettings(){
+  $("#gens").innerHTML=GENS.map(g=>`<button class="gen g${g.n}" data-gen="${g.n}" aria-pressed="${state.gens.has(g.n)}" title="${g.g}"><b>${g.t}</b><small>${g.g}</small></button>`).join("");
+  $("#variants").setAttribute("aria-pressed",state.variants);
+  $("#size").value=String(state.size);
+  const {pool}=playPool();const all=basePool().length;
+  const lv=all>=180?5:all>=120?4:all>=70?3:all>=35?2:1;
+  $("#pool").innerHTML=`<b>${all}</b> monstruos en juego${modeDef().need?` · <b>${pool.length}</b> con imagen`:""} <span class="diff" title="Dificultad por tamaño del pozo">${[1,2,3,4,5].map(i=>`<i class="${i<=lv?"on":""}">★</i>`).join("")}</span>`;
+}
+function slotHTML(r,i,s){
+  const id=r.ans[i][s];const m=id&&BY.get(id);
+  const act=state.active&&state.active.row===i&&state.active.slot===s;
+  let cls="slot"+(s!=="name"?" img":"")+(id?" filled":"")+(act?" active":"");
+  if(r.checked)cls+=r.res[i][s]?" ok":" bad";
+  const label={name:"Nombre",icon:"Icono",armor:"Armadura"}[s];
+  let inner=label;
+  if(m)inner=s==="name"?`<span class="nm">${nameHTML(m)}</span>`:`<img alt="${esc(m.es)}" src="${IMG[s==="armor"?"armor":"icon"].get(m.id)}">`;
+  return `<button class="${cls}" data-row="${i}" data-slot="${s}" aria-label="${label} de la fila ${i+1}${m?": "+esc(m.es):""}">${inner}</button>`;
+}
+function renderBoard(){
+  const md=modeDef();const r=state.round;const el=$("#board");
+  if(!r||r.mode!==md.id){
+    const {pool}=playPool();
+    if(state.gens.size===0){el.innerHTML=`<div class="empty parch"><h3>Elige al menos una generación</h3><p>Activa una o varias generaciones arriba para formar el pozo de monstruos.</p></div>`;return}
+    if(md.need&&pool.length<state.size){
+      const kind=md.need==="icon"?"iconos":"armaduras";
+      el.innerHTML=`<div class="empty parch"><h3>Este modo necesita ${kind}</h3><p>Tienes ${IMG[md.need].size} ${kind} cargados y ${pool.length} coinciden con las generaciones elegidas; hacen falta al menos ${state.size}. Carga tus imágenes en «Tus imágenes», más abajo. Se guardan solo en este navegador.</p><button class="btn primary" data-open-media="${md.need}">Cargar ${kind}</button></div>`;return}
+    if(pool.length<state.size){say("nopool");el.innerHTML=`<div class="empty parch"><h3>Pozo demasiado pequeño</h3><p>Solo hay ${pool.length} monstruos con estos ajustes. Añade generaciones o activa las subespecies.</p></div>`;return}
+    newRound();return;
+  }
+  const help={nombre:"Pulsa una casilla y después la ficha que va en ella. Ojo: sobran 2 nombres que no son de nadie.",icono:"Cada descripción lleva un icono y un nombre.",ficha:r.useIcon?"Icono, nombre y las generaciones de la saga principal en las que aparece.":"Nombre y generaciones en las que aparece. Carga iconos para añadir también el icono.",armadura:"Cada monstruo con la armadura que se forja con sus materiales."}[md.id];
+  const rows=r.items.map((m,i)=>{
+    let prompt;
+    if(md.id==="armadura"){const ic=IMG.icon.get(m.id);prompt=`<div class="prompt${ic?" with-img":""}">${ic?`<img alt="" src="${ic}">`:""}<div class="mname">${nameHTML(m)}</div></div>`}
+    else prompt=`<div class="prompt"><p>${esc(m.d)}</p></div>`;
+    let slots=r.slots.map(s=>slotHTML(r,i,s)).join("");
+    if(r.gensQ){
+      slots+=`<div class="gpick" role="group" aria-label="Generaciones">${GENS.map(g=>{
+        const on=r.ans[i].gens.has(g.n);let c="";
+        if(r.checked){const inM=m.gens.includes(g.n);c=on&&inM?"ok":on&&!inM?"bad":!on&&inM?"miss":""}
+        return `<button class="g${g.n} ${c}" data-row="${i}" data-g="${g.n}" aria-pressed="${on}" title="${g.t} generación: ${g.g}">${g.n}</button>`}).join("")}</div>`;
+    }
+    let fb="";
+    if(r.checked&&!r.res[i].all){
+      const bits=[];
+      if(r.slots.includes("name")&&!r.res[i].name)bits.push(`Era <b>${esc(m.es)}</b>`);
+      if(r.slots.includes("icon")&&!r.res[i].icon)bits.push(`Icono correcto <img alt="" src="${IMG.icon.get(m.id)}">`);
+      if(r.slots.includes("armor")&&!r.res[i].armor)bits.push(`Armadura correcta <img alt="" src="${IMG.armor.get(m.id)}">`);
+      if(r.gensQ&&!r.res[i].gens)bits.push(`Aparece en: <b>${m.gens.map(g=>g+"ª").join(", ")}</b>`);
+      fb=`<div class="fb">${bits.join("")}</div>`;
+    }
+    const cls=r.checked?(r.res[i].all?" ok":" bad"):"";
+    return `<div class="qrow parch${cls}"><div class="num">${i+1}</div>${prompt}<div class="slots">${slots}</div>${fb}</div>`;
+  }).join("");
+  const trays=r.slots.map(s=>{
+    const used=usedIds(s);
+    const title={name:"Nombres",icon:"Iconos",armor:"Armaduras"}[s];
+    const tiles=r.trays[s].map(id=>{const m=BY.get(id);
+      if(s==="name")return `<button class="tile${used.has(id)?" used":""}" data-tile="${s}" data-id="${id}">${nameHTML(m)}</button>`;
+      return `<button class="tile img${used.has(id)?" used":""}" data-tile="${s}" data-id="${id}" aria-label="Imagen ${r.trays[s].indexOf(id)+1}"><img alt="" src="${IMG[s].get(id)}"></button>`}).join("");
+    return `<div><h3>${title}</h3><div class="tiles">${tiles}</div></div>`}).join("");
+  const result=r.checked?`<span class="result">Recompensa: <b>${r.fail?"0z":fmtZ(r.zeny)}</b></span>`:"";
+  const stamp=r.checked?`<div class="stampwrap"><div class="stamp${r.fail?"":" done"}">${r.fail?"Misión fallida":"¡Misión cumplida!"}<small>${r.pts} de ${r.max} aciertos · ${r.fail?"sin recompensa":fmtZ(r.zeny)}</small></div></div>`:"";
+  const carts=r.checked?`<span class="carts">Desmayos ${[0,1,2].map(i=>`<span class="${i<r.carts?"on":"off"}">${CART}</span>`).join("")}</span>`:"";
+  el.innerHTML=`
+    <div class="board-head"><h2>${md.name}</h2><p>${help}</p></div>
+    <div class="rows">${rows}</div>
+    ${stamp}
+    ${r.checked?"":`<div class="tray">${trays}</div>`}
+    <div class="actions">
+      ${r.checked?`<button class="btn primary" id="next">Siguiente ronda</button>`:`<button class="btn primary" id="check" ${complete()?"":"disabled"}>Comprobar</button><button class="btn" id="reroll">Otra ronda</button>`}
+      ${result}${carts}
+    </div>`;
+}
+function renderMedia(){
+  $("#mediaCount").textContent=`${IMG.icon.size} iconos · ${IMG.armor.size} armaduras`;
+  ["icon","armor"].forEach(kind=>{
+    const list=UNMATCHED[kind];
+    $("#um-"+kind).innerHTML=list.length?`<p style="margin:0;font-size:13px;color:var(--bad)">${list.length} archivo(s) sin reconocer. Asígnalos a mano:</p>`+list.slice(0,25).map((f,i)=>`<div class="um"><code>${esc(f.name)}</code><select data-um="${kind}" data-i="${i}"><option value="">Elegir monstruo…</option>${OPTIONS}</select></div>`).join(""):"";
+  });
+  renderNames();
+}
+let missingOnly=false;
+function renderNames(){
+  const rows=MON.filter(m=>!missingOnly||!IMG.icon.has(m.id)||!IMG.armor.has(m.id)).map(m=>`${m.id}.png${m.es!==m.en?"   ("+m.es+")":""}${missingOnly?"   falta: "+[!IMG.icon.has(m.id)&&"icono",!IMG.armor.has(m.id)&&"armadura"].filter(Boolean).join(", "):""}`);
+  $("#names").value=rows.join("\n");
+  $("#missingOnly").textContent=missingOnly?"Ver lista completa":"Ver solo los que faltan";
+}
+const OPTIONS=MON.slice().sort((a,b)=>a.es.localeCompare(b.es,"es")).map(m=>`<option value="${m.id}">${esc(m.es)}</option>`).join("");
+function renderAll(){renderScore();renderModes();renderSettings();renderBoard()}
+
+/* ---------- eventos ---------- */
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button,[data-open-media]");if(!t)return;
+  if(t.dataset.mode){state.mode=t.dataset.mode;state.round=null;userStart=true;saveSettings();renderAll();return}
+  if(t.dataset.gen){const g=+t.dataset.gen;state.gens.has(g)?state.gens.delete(g):state.gens.add(g);state.round=null;saveSettings();renderAll();return}
+  if(t.id==="variants"){state.variants=!state.variants;state.round=null;saveSettings();renderAll();return}
+  if(t.dataset.tile){clickTile(t.dataset.tile,t.dataset.id);return}
+  if(t.dataset.slot){clickSlot(+t.dataset.row,t.dataset.slot);return}
+  if(t.dataset.g){toggleGen(+t.dataset.row,+t.dataset.g);return}
+  if(t.id==="check"){check();return}
+  if(t.id==="next"||t.id==="reroll"){userStart=true;newRound();return}
+  if(t.dataset.openMedia){const d=$("#media");d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(t.dataset.clear){
+    const k=t.dataset.clear;
+    if(t.dataset.armed!=="1"){t.dataset.armed="1";t.classList.add("warn");t.textContent="Pulsa otra vez para borrar";setTimeout(()=>{t.dataset.armed="";t.classList.remove("warn");t.textContent=k==="icon"?"Borrar iconos":"Borrar armaduras"},3000);return}
+    IMG[k].forEach(u=>URL.revokeObjectURL(u));IMG[k].clear();UNMATCHED[k]=[];DB.clear(k);state.round=null;renderMedia();renderAll();return}
+  if(t.id==="copyNames"){const ta=$("#names");navigator.clipboard.writeText(ta.value).then(()=>{t.textContent="Copiada"},()=>{ta.select()});setTimeout(()=>t.textContent="Copiar lista",1800);return}
+  if(t.id==="missingOnly"){missingOnly=!missingOnly;renderNames();return}
+});
+$("#size").addEventListener("change",e=>{state.size=+e.target.value;state.round=null;saveSettings();renderAll()});
+[["iconFiles","icon"],["iconDir","icon"],["armorFiles","armor"],["armorDir","armor"]].forEach(([id,k])=>{
+  document.getElementById(id).addEventListener("change",e=>{addFiles(k,[...e.target.files]);e.target.value=""});
+});
+document.addEventListener("change",e=>{
+  const s=e.target.closest("select[data-um]");if(!s||!s.value)return;
+  const k=s.dataset.um,i=+s.dataset.i;const f=UNMATCHED[k][i];if(!f)return;
+  setImg(k,s.value,f);UNMATCHED[k].splice(i,1);renderMedia();renderAll();
+});
+document.querySelectorAll("[data-drop]").forEach(z=>{
+  const k=z.dataset.drop;
+  z.addEventListener("dragover",e=>{e.preventDefault();z.classList.add("over")});
+  z.addEventListener("dragleave",()=>z.classList.remove("over"));
+  z.addEventListener("drop",async e=>{
+    e.preventDefault();z.classList.remove("over");
+    const files=[];const items=[...(e.dataTransfer.items||[])];
+    const walk=entry=>new Promise(res=>{
+      if(entry.isFile)entry.file(f=>{files.push(f);res()},()=>res());
+      else if(entry.isDirectory){const rd=entry.createReader();const all=[];const read=()=>rd.readEntries(async ents=>{if(!ents.length){for(const en of all)await walk(en);res()}else{all.push(...ents);read()}},()=>res());read()}
+      else res();
+    });
+    const entries=items.map(it=>it.webkitGetAsEntry&&it.webkitGetAsEntry()).filter(Boolean);
+    if(entries.length){for(const en of entries)await walk(en)}else files.push(...e.dataTransfer.files);
+    addFiles(k,files);
+  });
+});
+
+(async function boot(){
+  say("hello");renderMedia();renderAll();booted=true;
+  await DB.open();
+  for(const k of ["icon","armor"]){(await DB.all(k)).forEach(([id,blob])=>{if(BY.has(id))setImg(k,id,blob,false)})}
+  renderMedia();
+  if(IMG.icon.size||IMG.armor.size){state.round=null;renderAll()}
+})();
+</script>
+
+</body>
+</html>
